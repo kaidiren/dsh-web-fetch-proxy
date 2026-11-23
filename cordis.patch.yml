@@ -1,12 +1,35 @@
 # dsh-web-fetch-proxy bundle patch
-# 1) 注册走代理的 fetch provider（id=proxy）。
-# 2) 覆盖 web 行：fetchProvider 固定为 proxy，安装即默认用本 provider（无需环境变量）。
+#
+# 只做一件事：插入本插件行，注册一个 id=proxy 的 web_fetch provider。
+#
+# 代理是可选配置，本文件**不再硬编码**代理地址，也**不再强制** web.fetchProvider。
+# 原因：旧版把 proxy 写死成 socks5://127.0.0.1:1086 并把 web 行改成 fetchProvider: proxy，
+# 在没有本地代理的机器（例如服务器）上一装就让 web_fetch 全部失败。
+#
+# 用法（在 profile 的 cordis.patch.yml 用户层里加，用户层最后生效）：
+#
+#   想走代理：
+#     - id: web
+#       config:
+#         searchProvider: deepseek-search-api
+#         fetchProvider: proxy            # 注意必须同时写 searchProvider，否则 seam 会歧义失败
+#     - id: dsh-web-fetch-proxy
+#       config:
+#         proxy: socks5://127.0.0.1:1086  # 也支持 http://host:port
+#
+#   想直连（没有代理的机器）：
+#     - id: web
+#       config:
+#         searchProvider: deepseek-search-api
+#         fetchProvider: proxy
+#     - id: dsh-web-fetch-proxy
+#       config:
+#         proxy: direct                   # 或 '' / none；等价于不经过代理
+#
+#   不想用本插件：什么都别写，web.fetchProvider 保持 http 即可（本插件会注册但不被选中）。
+#
+# 不配 config.proxy 时会依次读环境变量 DSH_NET_PROXY / HTTPS_PROXY / HTTP_PROXY，
+# 都没有则直连。
 - insert:
     - id: dsh-web-fetch-proxy
       name: dsh-web-fetch-proxy
-      config:
-        proxy: 'socks5://127.0.0.1:1086'
-
-- id: web
-  config:
-    fetchProvider: proxy
