@@ -1,6 +1,6 @@
 {
   "name": "dsh-web-fetch-proxy",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "description": "web_fetch 走 SOCKS5/HTTP 代理抓取的 fetch provider（复刻 net_fetch 思路，绕开本地 fake-ip 的 SSRF 校验）",
   "type": "module",
   "main": "./lib/index.js",
